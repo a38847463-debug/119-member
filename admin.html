@@ -7,67 +7,81 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-100 min-h-screen p-4 md:p-8">
-  <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
-    
-    <!-- 頁面標題 -->
-    <div class="bg-slate-800 text-white p-5 flex justify-between items-center">
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-4 text-slate-800">
+  <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden p-6 space-y-6">
+    <div class="border-b pb-4 flex items-center justify-between">
       <div>
-        <h1 class="text-xl font-bold">119 救援權益・時數管理後台</h1>
-        <p class="text-xs text-slate-400 mt-0.5">車主諮詢服務手動核銷扣時</p>
+        <h1 class="text-xl font-bold text-slate-900">119 會員時數管理後台</h1>
+        <p class="text-xs text-slate-500 mt-0.5">一一九車主代辦站｜諮詢扣時作業系統</p>
       </div>
-      <span class="bg-red-600 text-xs px-2.5 py-1 rounded font-mono">ADMIN ONLY</span>
+      <span class="text-xs bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full">ADMIN</span>
     </div>
 
-    <div class="p-6 space-y-6">
-      <!-- 1. 密碼驗證區 -->
-      <div id="auth-section" class="bg-amber-50 border border-amber-200 p-4 rounded-lg">
-        <label class="block text-sm font-bold text-amber-800 mb-1">管理員登入金鑰 (預設: 119rescue)</label>
+    <!-- 登入驗證區 -->
+    <div id="auth-view" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">請輸入管理員密碼</label>
+        <input id="admin-pass" type="password" onkeydown="if(event.key==='Enter') loginAdmin()"
+          class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-red-500 outline-none"
+          placeholder="輸入密碼...">
+      </div>
+      <button onclick="loginAdmin()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg transition">
+        進入管理後台
+      </button>
+    </div>
+
+    <!-- 管理操作區 -->
+    <div id="admin-view" class="hidden space-y-5">
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-slate-700">查詢會員（輸入車牌號碼 或 手機號碼）</label>
         <div class="flex gap-2">
-          <input id="admin-pwd" type="password" autocomplete="new-password" placeholder="請輸入 119rescue" class="flex-1 p-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500" onkeydown="if(event.key==='Enter') unlockAdmin()">
-          <button type="button" id="unlock-btn" onclick="unlockAdmin()" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">驗證解鎖</button>
+          <input id="search-keyword" type="text"
+            oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+            onkeydown="if(event.key==='Enter') searchMember()"
+            class="flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-red-500 outline-none uppercase"
+            placeholder="例如：ABC1234 或 0912345678">
+          <button onclick="searchMember()" class="px-5 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition">
+            查詢
+          </button>
         </div>
       </div>
 
-      <!-- 2. 操作主區域 -->
-      <div id="main-section" class="hidden space-y-6">
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1">查詢會員 (輸入車牌號碼)</label>
-          <div class="flex gap-2">
-            <input id="search-input" type="text" oninput="this.value = this.value.toUpperCase()" placeholder="例：ABC-1234 或輸入部分數字 1234" class="flex-1 p-3 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 uppercase" onkeydown="if(event.key==='Enter') searchMember()">
-            <button type="button" onclick="searchMember()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg text-sm font-semibold">搜尋</button>
+      <!-- 查詢結果卡片 -->
+      <div id="member-card" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+        <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="m-type" class="text-xs bg-slate-800 text-white px-2 py-0.5 rounded font-medium">汽車</span>
+              <span id="m-plate" class="text-lg font-extrabold text-slate-900 tracking-wide">ABC1234</span>
+            </div>
+            <p class="text-sm text-slate-600 mt-1">手機號碼：<span id="m-phone" class="font-semibold text-slate-800">未填寫</span></p>
+            <p class="text-xs text-slate-400 mt-0.5">註冊日期：<span id="m-created">-</span></p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-500 block">目前剩餘時數</span>
+            <span id="m-balance" class="text-3xl font-extrabold text-red-600">0</span>
+            <span class="text-xs text-slate-600">分鐘</span>
           </div>
         </div>
 
-        <div id="member-card" class="hidden border border-slate-200 rounded-xl p-5 bg-slate-50 space-y-4">
-          <div class="flex justify-between items-start border-b pb-3">
+        <!-- 扣除時數操作 -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <div class="text-xl font-extrabold text-slate-800 tracking-wide" id="card-plate">--</div>
-              <div class="text-xs font-semibold text-slate-600 mt-1" id="card-vehicle">--</div>
-              <div class="text-xs text-slate-400 mt-0.5" id="card-ref">--</div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">本次扣除分鐘數</label>
+              <input id="deduct-mins" type="number" min="1" value="1"
+                class="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-red-500 outline-none">
             </div>
-            <div class="text-right">
-              <span class="text-xs text-slate-500 block">目前可用餘額</span>
-              <span class="text-3xl font-extrabold text-red-600" id="card-balance">0</span>
-              <span class="text-xs text-slate-500">分鐘</span>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">諮詢備註（選填）</label>
+              <input id="deduct-note" type="text"
+                class="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-red-500 outline-none"
+                placeholder="例如：車禍初判諮詢">
             </div>
           </div>
-
-          <div class="space-y-3 pt-1">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">扣除分鐘數</label>
-                <input id="deduct-mins" type="number" min="1" step="5" placeholder="例如：15 或 30" class="w-full p-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500 bg-white">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">服務事由備註</label>
-                <input id="deduct-notes" type="text" placeholder="例：肇責分析電話諮詢" class="w-full p-2.5 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500 bg-white">
-              </div>
-            </div>
-            <button type="button" onclick="submitDeduction()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-sm shadow transition">
-              確認扣除諮詢時數
-            </button>
-          </div>
+          <button onclick="deductMinutes()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition">
+            確認扣除時數
+          </button>
         </div>
       </div>
     </div>
@@ -76,108 +90,75 @@
   <script>
     const SUPABASE_URL = "https://dizyvpzxixrvtrmudfgd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qwhSuOqHO1kaZaNWf1GF2w_O-zSFXWx";
-    const ADMIN_SECRET = "119rescue";
-    
-    let dbClient = null;
+    const ADMIN_PASS = "119rescue";
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let selectedMember = null;
 
-    function getDbClient() {
-      if (!dbClient && window.supabase) {
-        dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-      return dbClient;
-    }
-
-    function unlockAdmin() {
-      const pwdInput = document.getElementById('admin-pwd');
-      const pwd = pwdInput ? pwdInput.value.trim() : '';
-      if (pwd === ADMIN_SECRET) {
-        document.getElementById('auth-section').classList.add('hidden');
-        document.getElementById('main-section').classList.remove('hidden');
+    function loginAdmin() {
+      const pass = document.getElementById('admin-pass').value;
+      if (pass === ADMIN_PASS) {
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('admin-view').classList.remove('hidden');
       } else {
-        alert('管理密碼錯誤！請清空輸入框後重新輸入：119rescue');
-        pwdInput.value = '';
-        pwdInput.focus();
+        alert('密碼錯誤');
       }
     }
 
     async function searchMember() {
-      const client = getDbClient();
-      if (!client) return alert('資料庫連線元件尚未載入完成，請按 F5 重新整理網頁後再試。');
+      const kw = document.getElementById('search-keyword').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!kw) return alert('請輸入車牌號碼或手機號碼');
 
-      const query = document.getElementById('search-input').value.trim();
-      if (!query) return alert('請輸入車牌號碼');
+      const { data, error } = await supabaseClient
+        .from('members')
+        .select('*, hour_ledgers!hour_ledgers_member_id_fkey(balance_after, created_at)')
+        .or(`plate_number.eq.${kw},phone.eq.${kw}`)
+        .maybeSingle();
 
-      try {
-        const { data: member, error: memberErr } = await client
-          .from('members')
-          .select('id, name, phone, referral_code')
-          .or(`phone.ilike.%${query}%,name.ilike.%${query}%,referral_code.ilike.%${query}%`)
-          .limit(1)
-          .maybeSingle();
-
-        if (memberErr) throw memberErr;
-        if (!member) {
-          alert('找不到符合該車牌的會員！');
-          document.getElementById('member-card').classList.add('hidden');
-          selectedMember = null;
-          return;
-        }
-
-        const { data: ledgers, error: ledgerErr } = await client
-          .from('hour_ledgers')
-          .select('balance_after')
-          .eq('member_id', member.id)
-          .order('id', { ascending: false })
-          .limit(1);
-
-        if (ledgerErr) throw ledgerErr;
-
-        selectedMember = member;
-        const currentBalance = (ledgers && ledgers.length > 0) ? ledgers[0].balance_after : 0;
-
-        document.getElementById('card-plate').innerText = `車牌號碼：${member.phone}`;
-        document.getElementById('card-vehicle').innerText = `車輛類型：${member.name}`;
-        document.getElementById('card-ref').innerText = `推薦碼：${member.referral_code}`;
-        document.getElementById('card-balance').innerText = currentBalance;
-        document.getElementById('deduct-mins').value = '';
-        document.getElementById('deduct-notes').value = '';
-
-        document.getElementById('member-card').classList.remove('hidden');
-      } catch (err) {
-        alert('查詢出錯：' + err.message);
+      if (error) {
+        alert('查詢失敗：' + error.message);
+        return;
       }
+
+      if (!data) {
+        document.getElementById('member-card').classList.add('hidden');
+        selectedMember = null;
+        alert('查無此車牌或手機號碼的會員資料');
+        return;
+      }
+
+      selectedMember = data;
+      const ledgers = data.hour_ledgers || [];
+      ledgers.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const balance = ledgers.length > 0 ? ledgers[ledgers.length - 1].balance_after : 0;
+
+      document.getElementById('m-type').innerText = data.vehicle_type || data.name || '會員';
+      document.getElementById('m-plate').innerText = data.plate_number || '無車牌';
+      document.getElementById('m-phone').innerText = data.phone || '未登記';
+      document.getElementById('m-created').innerText = data.created_at ? new Date(data.created_at).toLocaleDateString('zh-TW') : '-';
+      document.getElementById('m-balance').innerText = balance;
+      document.getElementById('member-card').classList.remove('hidden');
     }
 
-    async function submitDeduction() {
-      const client = getDbClient();
-      if (!client || !selectedMember) return;
-
+    async function deductMinutes() {
+      if (!selectedMember) return alert('請先查詢會員');
       const mins = parseInt(document.getElementById('deduct-mins').value, 10);
-      const notes = document.getElementById('deduct-notes').value.trim();
+      const note = document.getElementById('deduct-note').value.trim() || '顧問諮詢服務扣除';
 
-      if (!mins || mins <= 0) return alert('請輸入有效的扣除分鐘數！');
-      if (!confirm(`確定要為車牌【${selectedMember.phone}】(${selectedMember.name}) 扣除 ${mins} 分鐘嗎？`)) return;
+      if (!mins || mins <= 0) return alert('請輸入大於 0 的分鐘數');
 
-      try {
-        const { data, error } = await client.rpc('admin_deduct_hours', {
-          p_member_id: selectedMember.id,
-          p_minutes: mins,
-          p_notes: notes || '管理員手動扣除'
-        });
+      const { data, error } = await supabaseClient.rpc('admin_deduct_hours', {
+        p_member_id: selectedMember.id,
+        p_minutes: mins,
+        p_note: note
+      });
 
-        if (error) throw error;
-
-        if (!data.success) {
-          alert(data.message);
-        } else {
-          alert(data.message);
-          document.getElementById('card-balance').innerText = data.new_balance;
-          document.getElementById('deduct-mins').value = '';
-          document.getElementById('deduct-notes').value = '';
-        }
-      } catch (err) {
-        alert('核銷失敗：' + err.message);
+      if (error || (data && data.success === false)) {
+        alert(data?.message || error?.message || '扣時失敗，請確認剩餘時數是否足夠');
+      } else {
+        alert(`成功扣除 ${mins} 分鐘！`);
+        document.getElementById('deduct-note').value = '';
+        await searchMember();
       }
     }
   </script>
