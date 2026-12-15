@@ -37,12 +37,32 @@
 
       <div>
         <label class="block text-sm font-medium text-gray-700">車牌號碼</label>
-        <input id="reg-plate" type="text" oninput="this.value = this.value.toUpperCase()"
+        <input id="reg-plate" type="text"
+          oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
           class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-red-500 outline-none uppercase"
-          placeholder="例如：ABC-1234">
+          placeholder="例如：ABC1234（免輸入橫槓）">
       </div>
 
-      <button onclick="handleRegister()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition duration-200">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">手機號碼</label>
+        <input id="reg-phone" type="tel" maxlength="10"
+          oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+          class="w-full mt-1 p-3 border rounded-lg focus:ring-2 focus:ring-red-500 outline-none"
+          placeholder="例如：0912345678">
+      </div>
+
+      <!-- 同意書勾選 -->
+      <div class="flex items-start gap-2.5 pt-1 bg-gray-50 p-3 rounded-lg border border-gray-200">
+        <input id="reg-agree" type="checkbox" class="mt-1 w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500 cursor-pointer">
+        <label for="reg-agree" class="text-xs text-gray-600 leading-relaxed cursor-pointer">
+          我已閱讀並同意遵守
+          <button type="button" onclick="openTermsModal()" class="text-red-600 font-bold underline hover:text-red-700">
+            《會員服務與免費諮詢權益同意書》
+          </button>
+        </label>
+      </div>
+
+      <button onclick="handleRegister()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition duration-200 shadow-md">
         領取 30 分鐘救援權益
       </button>
     </div>
@@ -50,8 +70,9 @@
     <!-- 2. 會員中心 -->
     <div id="dashboard-view" class="hidden space-y-6">
       <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-xl p-5 text-white shadow-lg">
-        <p class="text-sm opacity-90 font-medium" id="user-name">會員</p>
-        <div class="mt-2 flex items-baseline justify-between">
+        <p class="text-sm opacity-95 font-medium" id="user-name">會員</p>
+        <p class="text-xs opacity-80 mt-0.5" id="user-phone"></p>
+        <div class="mt-3 flex items-baseline justify-between">
           <div>
             <span class="text-4xl font-extrabold" id="user-minutes">0</span>
             <span class="text-lg ml-1">分鐘</span>
@@ -68,6 +89,65 @@
         <p class="text-xs text-gray-400 mb-4">每推薦 1 人完成加入加贈 30 分鐘，上限 120 分鐘</p>
         <button onclick="shareReferral()" class="w-full py-2.5 bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2">
           推薦好友・賺取時數
+        </button>
+      </div>
+
+      <div class="text-center">
+        <button type="button" onclick="openTermsModal()" class="text-xs text-gray-400 underline hover:text-gray-600">
+          檢視會員服務與免費諮詢權益同意書
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 同意書彈出視窗 Modal -->
+  <div id="terms-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+        <h2 class="text-base font-bold text-gray-800">會員服務與免費諮詢權益同意書</h2>
+        <button type="button" onclick="closeTermsModal()" class="text-gray-400 hover:text-gray-700 text-xl font-bold leading-none px-1">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto text-xs text-gray-700 space-y-3 leading-relaxed">
+        <p>歡迎您註冊成為<strong>一一九車主代辦站</strong>（以下簡稱「本公司」）之會員。在您完成註冊程序前，請務必詳細閱讀下列會員權益及使用規範。當您勾選「我已閱讀並同意」並送出註冊資料時，即表示您已充分審閱、瞭解並完全同意遵守本同意書之所有內容：</p>
+
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-gray-900 text-sm">第一條（免費諮詢時數與推薦獎勵）</h3>
+          <p>1. 凡成功完成註冊之新會員，即可獲得 <strong>30 分鐘</strong> 免費諮詢服務時數。</p>
+          <p>2. 會員每成功推薦 1 位新會員完成註冊（須透過推薦人專屬連結開啟並完成註冊，事後恕不補登），推薦人即可額外獲贈 <strong>30 分鐘</strong> 免費諮詢時數。</p>
+          <p>3. 單一會員帳號之免費諮詢時數累積上限為 <strong>120 分鐘</strong>（含註冊禮及推薦獎勵）；達上限後，即使再推薦新會員亦不再累計時數。</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-gray-900 text-sm">第二條（車輛綁定規範與異動申請）</h3>
+          <p>1. 本系統採「一帳號綁定一車」原則，每位會員帳號僅限綁定<strong>一組車牌號碼</strong>，免費諮詢服務僅限於該綁定車輛發生事故或相關諮詢時使用。</p>
+          <p>2. 若會員名下同時擁有多部車輛（例如：註冊時綁定 A 車，後續發生事故為 B 車），會員不得以「同一車主」為由，要求將免費時數適用於未綁定之車輛，本公司有權直接拒絕提供該次免費服務。</p>
+          <p>3. <strong>【賣車或換車之變更申請】</strong> 會員註冊完成後，系統不開放自行修改車號。若會員因原綁定車輛「出售過戶」或「報廢註銷」而需變更綁定車號，須主動聯繫本公司客服，並提供原車輛之過戶／報廢證明及新車輛行照供審核；經本公司審核通過後始得變更，且每帳號每年（自註冊日起算）限申請變更一次。若事故發生在變更申請核准之前，該次事故車輛仍不適用免費諮詢服務。</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-gray-900 text-sm">第三條（會員資格效期、時數歸零與期滿轉制說明）</h3>
+          <p>1. <strong>【一年免費體驗期】</strong> 本階段註冊之會員享有「首年免費會員資格」，所有免費諮詢時數（包含註冊獲贈及後續推薦獲贈之時數），其有效期限一律自<strong>「會員註冊成功日」起算一年內</strong>有效（非自推薦成功日起算）。</p>
+          <p>2. <strong>【逾期歸零】</strong> 一年效期屆滿後，系統將自動將未使用完畢之剩餘免費時數全數歸零，恕不遞延或累計至下一年度；會員亦不得以任何理由要求展延期限、退費或折換現金。</p>
+          <p>3. <strong>【期滿後之付費續約方式】</strong> 一年免費會員效期屆滿後，免費會員資格將自動終止（本系統無設定任何自動扣款或自動續約功能）。本公司預計於下一年度起全面實施「付費會員制」，屆時會員若欲繼續享有諮詢及相關會員服務，須由會員本人主動前往本公司指定之電商平台購買付費會員資格並完成付款，經系統核對開通後始得延續會員權益。</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-gray-900 text-sm">第四條（諮詢時間計算與扣除方式）</h3>
+          <p>1. 免費諮詢時數以「分鐘」為計算與扣除單位，每次諮詢自顧問開始提供案件分析、法規說明或實質諮詢服務起計時，至諮詢結束止。</p>
+          <p>2. <strong>【未滿一分鐘之計算】</strong> 單次諮詢時間若未滿 1 分鐘（例如 1 分 20 秒），採無條件進位法以 <strong>1 分鐘</strong> 計算扣除（即該例扣除 2 分鐘）；單次諮詢最低扣除單位為 1 分鐘。</p>
+          <p>3. 諮詢期間之時數扣除紀錄以本公司後台系統統計為準。若單次諮詢超過會員剩餘之免費時數，顧問將於時數用罄前提醒，會員可自行決定是否結束諮詢，或依本公司收費標準轉為付費諮詢服務。</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-gray-900 text-sm">第五條（條款修訂與最終解釋權）</h3>
+          <p>本公司保留隨時修改、變更、調整收費方案或終止本會員權益內容之權利，修改後之條款將公布於本系統網站或官方公告管道，不另行個別通知。</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 flex gap-2">
+        <button type="button" onclick="agreeAndCloseTerms()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-lg transition">
+          我已閱讀並同意條款
         </button>
       </div>
     </div>
@@ -87,6 +167,20 @@
     let currentLineUserId = "";
     let currentRefCode = "";
     let incomingRefCode = "";
+
+    function openTermsModal() {
+      document.getElementById('terms-modal').classList.remove('hidden');
+    }
+
+    function closeTermsModal() {
+      document.getElementById('terms-modal').classList.add('hidden');
+    }
+
+    function agreeAndCloseTerms() {
+      const agreeBox = document.getElementById('reg-agree');
+      if (agreeBox) agreeBox.checked = true;
+      closeTermsModal();
+    }
 
     function selectVehicle(type) {
       document.getElementById('reg-vehicle-type').value = type;
@@ -156,8 +250,12 @@
           const latestBalance = ledgers.length > 0 ? ledgers[ledgers.length - 1].balance_after : 0;
           const refRewards = ledgers.filter(l => l.change_type === 'REFERRAL').length;
 
-          const displayLabel = member.phone ? `${member.name}｜${member.phone}` : `${member.name} 您好`;
-          document.getElementById('user-name').innerText = displayLabel;
+          const vType = member.vehicle_type || member.name || '會員';
+          const plate = member.plate_number || '';
+          const phone = member.phone || '';
+
+          document.getElementById('user-name').innerText = plate ? `${vType}｜${plate}` : vType;
+          document.getElementById('user-phone').innerText = phone ? `綁定手機：${phone}` : '';
           document.getElementById('user-minutes').innerText = latestBalance;
           document.getElementById('ref-count').innerText = `已推薦 ${refRewards} / 3 人`;
           document.getElementById('dashboard-view').classList.remove('hidden');
@@ -170,19 +268,24 @@
     async function handleRegister() {
       const vehicleType = document.getElementById('reg-vehicle-type').value;
       const plate = document.getElementById('reg-plate').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const phone = document.getElementById('reg-phone').value.replace(/[^0-9]/g, '');
+      const isAgreed = document.getElementById('reg-agree').checked;
 
       if (!plate) return alert('請輸入您的車牌號碼');
+      if (!/^09\d{8}$/.test(phone)) return alert('請輸入正確的 10 碼手機號碼（09 開頭）');
+      if (!isAgreed) return alert('請先勾選並同意《會員服務與免費諮詢權益同意書》');
 
       try {
         const { data, error } = await supabaseClient.rpc('register_member', {
           p_line_user_id: currentLineUserId,
-          p_phone: plate,
-          p_name: vehicleType,
+          p_vehicle_type: vehicleType,
+          p_plate_number: plate,
+          p_phone: phone,
           p_ref_code: incomingRefCode
         });
 
         if (error || !data.success) {
-          alert(data?.message || error?.message || '註冊失敗，此車牌或帳號可能已註冊過');
+          alert(data?.message || error?.message || '註冊失敗，此車牌或手機可能已註冊過');
         } else {
           alert('加入成功！已為您入帳 30 分鐘救援權益');
           location.reload();
